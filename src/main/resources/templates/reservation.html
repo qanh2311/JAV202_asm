@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style> .btn-fixed { width: 80px; height: 38px; display: inline-flex; align-items: center; justify-content: center; } </style>
+</head>
+<body class="container mt-4">
+
+<h3 class="text-center fw-bold mb-4">QUẢN LÝ ĐẶT TRƯỚC SÁCH</h3>
+
+<div class="card p-4 mb-4 border-0 shadow-sm bg-white">
+    <h6 class="fw-bold mb-3 border-start border-4 border-dark ps-2">TẠO ĐẶT TRƯỚC MỚI</h6>
+    <form th:action="@{/reservation/add}" method="post" class="row g-3">
+        <div class="col-md-3">
+            <label class="form-label small fw-bold">Người dùng</label>
+            <select name="user.id" class="form-select shadow-sm" required>
+                <option th:each="u : ${users}" th:value="${u.id}" th:text="${u.name}"></option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small fw-bold">Sách đặt</label>
+            <select name="book.id" class="form-select shadow-sm" required>
+                <option th:each="b : ${books}" th:value="${b.id}" th:text="${b.title}"></option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="small fw-bold">Ngày đặt</label>
+            <input type="date" name="reservationDate" class="form-control shadow-sm">
+        </div>
+        <div class="col-md-3">
+            <label class="small fw-bold">Ngày hết hạn</label>
+            <input type="date" name="expiryDate" class="form-control shadow-sm">
+        </div>
+
+        <div class="col-md-3">
+            <label class="small fw-bold">Ưu tiên</label>
+            <input type="number" name="priority" class="form-control shadow-sm" value="1">
+        </div>
+        <div class="col-md-3">
+            <label class="small fw-bold">Trạng thái</label>
+            <select name="status" class="form-select shadow-sm">
+                <option value="Active">Active</option>
+                <option value="Completed">Completed</option>
+                <option value="Cancelled">Cancelled</option>
+            </select>
+        </div>
+
+        <div class="col-md-6 d-flex align-items-end justify-content-end">
+            <button type="submit" class="btn btn-dark px-5 py-2 fw-bold shadow-sm">
+                THÊM ĐẶT TRƯỚC
+            </button>
+        </div>
+    </form>
+</div>
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card p-3 shadow-sm border-0 h-100 bg-white">
+            <label class="fw-bold small mb-2 text-muted">Lọc theo Người dùng</label>
+            <form th:action="@{/reservation/search-user}" method="get" class="d-flex gap-2">
+                <select name="userId" class="form-select shadow-sm">
+                    <option value="">-- Chọn người dùng --</option>
+                    <option th:each="u : ${users}"
+                            th:value="${u.id}"
+                            th:text="${u.name}"
+                            th:selected="${selectedUserId == u.id}"></option>
+                </select>
+                <button class="btn btn-dark btn-fixed shadow-sm" type="submit">Lọc</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card p-3 shadow-sm border-0 h-100 bg-white">
+            <label class="fw-bold small mb-2 text-muted">Tìm theo Khoảng ngày đặt (Min - Max)</label>
+            <form th:action="@{/reservation/search-date}" method="get" class="d-flex align-items-center gap-2">
+                <input type="date" name="min" class="form-control shadow-sm" th:value="${minDate}" required>
+                <span class="small text-muted fw-bold">đến</span>
+                <input type="date" name="max" class="form-control shadow-sm" th:value="${maxDate}" required>
+
+                <div class="d-flex gap-2">
+                    <button class="btn btn-primary btn-fixed shadow-sm" type="submit">Tìm</button>
+                    <a th:href="@{/reservation/show}" class="btn btn-outline-secondary btn-fixed shadow-sm text-decoration-none">Reset</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<div class="table-responsive shadow-sm rounded border bg-white">
+    <table class="table table-hover text-center align-middle mb-0">
+        <thead class="table-dark">
+        <tr>
+            <th>ID</th>
+            <th>Người dùng (User)</th>
+            <th>Tên sách (Book)</th>
+            <th>Ngày đặt</th>
+            <th>Hạn lấy (Expiry)</th>
+            <th>Trạng thái</th>
+            <th>Ưu tiên</th>
+            <th>Thao tác</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="r : ${list}">
+            <td th:text="${r.id}" class="fw-bold"></td>
+            <td th:text="${r.user?.name}" class="text-primary fw-bold"></td>
+            <td th:text="${r.book?.title}"></td>
+            <td th:text="${#dates.format(r.reservationDate, 'dd/MM/yyyy')}"></td>
+            <td th:text="${#dates.format(r.expiryDate, 'dd/MM/yyyy')}"></td>
+            <td>
+                <span class="badge rounded-pill px-3"
+                      th:classappend="${r.status == 'Completed' ? 'bg-success' : (r.status == 'Cancelled' ? 'bg-danger' : 'bg-warning text-dark')}"
+                      th:text="${r.status != null ? r.status : 'Active'}">
+                </span>
+            </td>
+            <td>
+                <span class="badge bg-secondary rounded-circle" th:text="${r.priority}"></span>
+            </td>
+            <td>
+                <div class="btn-group">
+                    <a th:href="@{/reservation/detail(id=${r.id})}" class="btn btn-sm btn-outline-primary">Sửa</a>
+                    <a th:href="@{/reservation/delete(id=${r.id})}" class="btn btn-sm btn-outline-danger"
+                       onclick="return confirm('Mày muốn xóa vĩnh viễn đơn này?')">Xóa</a>
+                </div>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

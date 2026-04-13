@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Update Audit Log | Library Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f4f7f6; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .detail-card {
+            max-width: 900px; margin: 50px auto; border: none; border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1); overflow: hidden;
+        }
+        .card-header {
+            background: linear-gradient(135deg, #212529 0%, #343a40 100%);
+            padding: 30px; border: none;
+        }
+        .form-container { padding: 40px; background: white; }
+        .form-label { font-weight: 600; color: #495057; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.5px; }
+        .form-control, .form-select {
+            border-radius: 8px; border: 1px solid #dee2e6; padding: 12px 15px;
+            transition: all 0.3s ease;
+        }
+        .form-control:focus { border-color: #212529; box-shadow: 0 0 0 0.25rem rgba(33, 37, 41, 0.1); }
+        .form-control[readonly] { background-color: #f8f9fa; color: #6c757d; cursor: not-allowed; border-style: dashed; }
+        .btn-save {
+            background-color: #212529; border: none; padding: 12px 40px; border-radius: 8px;
+            font-weight: bold; transition: transform 0.2s;
+        }
+        .btn-save:hover { background-color: #000; transform: translateY(-2px); color: white; }
+        .btn-back { padding: 12px 40px; border-radius: 8px; font-weight: bold; }
+        .section-title { border-left: 4px solid #212529; padding-left: 10px; margin-bottom: 20px; font-weight: bold; color: #212529; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="card detail-card">
+        <div class="card-header text-center">
+            <h2 class="text-white mb-0">CHỈNH SỬA NHẬT KÝ HỆ THỐNG</h2>
+        </div>
+
+        <div class="form-container">
+            <form th:action="@{/audit-log/update}" method="post" class="row g-4">
+
+                <input type="hidden" name="id" th:value="${log.id}">
+
+                <div class="col-12">
+                    <div class="section-title">Thông Tin Cơ Bản</div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Mã Log (Hệ thống)</label>
+                    <input type="text" class="form-control" th:value="${log.id}" readonly>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Thời gian tạo (Gốc)</label>
+                    <input type="text" class="form-control"
+                           th:value="${#dates.format(log.timestamp, 'dd/MM/yyyy HH:mm:ss')}" readonly>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Người thực hiện</label>
+                    <select name="user.id" class="form-select shadow-sm">
+                        <option value="">-- SYSTEM / TỰ ĐỘNG --</option>
+                        <option th:each="u : ${users}"
+                                th:value="${u.id}"
+                                th:text="${u.name}"
+                                th:selected="${log.user != null && u.id == log.user.id}"></option>
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Loại đối tượng (Actor)</label>
+                    <select name="actorType" class="form-select shadow-sm">
+                        <option value="User" th:selected="${log.actorType == 'User'}">Người dùng (User)</option>
+                        <option value="System" th:selected="${log.actorType == 'System'}">Hệ thống (System)</option>
+                    </select>
+                </div>
+
+                <div class="col-12 mt-4">
+                    <div class="section-title">Chi Tiết Hành Động</div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Hành động</label>
+                    <input type="text" name="action" th:value="${log.action}"
+                           class="form-control shadow-sm" placeholder="VD: Thêm sách, Xóa user..." required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Đối tượng tác động</label>
+                    <input type="text" name="targetType" th:value="${log.targetType}"
+                           class="form-control shadow-sm" placeholder="VD: Book, Loan, Membership...">
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label">Mô tả chi tiết</label>
+                    <textarea name="description" class="form-control shadow-sm" rows="4"
+                              placeholder="Nhập nội dung chi tiết của log..." th:text="${log.description}"></textarea>
+                </div>
+
+                <div class="col-12 text-center mt-5">
+                    <hr>
+                    <button type="submit" class="btn btn-save text-white shadow">
+                        CẬP NHẬT DỮ LIỆU
+                    </button>
+                    <a th:href="@{/audit-log/show?page=0}" class="btn btn-outline-secondary btn-back ms-3">
+                        QUAY LẠI
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

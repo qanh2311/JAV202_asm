@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>User Detail - Edit</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .detail-container {
+            max-width: 900px;
+            margin: 50px auto;
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        .header-title {
+            border-bottom: 2px solid #343a40;
+            padding-bottom: 10px;
+            margin-bottom: 25px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        .form-label {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #495057;
+        }
+        .btn-custom {
+            padding: 10px 30px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body class="bg-light">
+
+<div class="container">
+    <div class="detail-container">
+        <h2 class="header-title text-center text-dark">Chỉnh sửa thông tin người dùng</h2>
+
+        <form th:action="@{/user/update}" method="post">
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <label class="form-label">User ID (Fixed)</label>
+                    <input type="text" name="id" th:value="${user.id}" class="form-control bg-secondary text-white" readonly>
+                </div>
+                <div class="col-md-8">
+                    <label class="form-label">Họ và tên</label>
+                    <input type="text" name="name" th:value="${user.name}" class="form-control" required>
+                </div>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Email Address</label>
+                    <input type="email" name="email" th:value="${user.email}" class="form-control" required>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Trạng thái</label>
+                    <input type="text" name="status" th:value="${user.status}" class="form-control">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Hạng Thành Viên</label>
+                    <select name="membershipLevel" class="form-select">
+                        <option value="Standard" th:selected="${user.membershipLevel == 'Standard'}">Standard</option>
+                        <option value="Premium" th:selected="${user.membershipLevel == 'Premium'}">Premium</option>
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">G.Hạn Mượn</label>
+                    <input type="number" name="maxLoanLimit" th:value="${user.maxLoanLimit}" class="form-control">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Đang mượn</label>
+                    <input type="number" name="currentLoanCount" th:value="${user.currentLoanCount}" class="form-control" readonly>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Số lần quá hạn</label>
+                    <input type="number" name="overdueCount" th:value="${user.overdueCount}" class="form-control" readonly>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">G.Hạn Đặt</label>
+                    <input type="number" name="reservationLimit" th:value="${user.reservationLimit}" class="form-control">
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Tiền phạt hiện tại ($)</label>
+                    <input type="number" step="0.01" name="penaltyBalance" th:value="${user.penaltyBalance}" class="form-control">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Quyền hạn (Role)</label>
+                    <select name="role.id" class="form-select">
+                        <option th:each="r : ${roles}" th:value="${r.id}" th:text="${r.name}"
+                                th:selected="${user.role?.id == r.id}"></option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Gói Membership</label>
+                    <select name="membership.id" class="form-select">
+                        <option th:each="m : ${memberships}" th:value="${m.id}" th:text="${m.id} + ' - ' + ${m.status}"
+                                th:selected="${user.membership?.id == m.id}"></option>
+                    </select>
+                </div>
+
+                <div class="col-12 text-center mt-5">
+                    <button type="submit" class="btn btn-dark btn-custom shadow-sm">LƯU CẬP NHẬT</button>
+                    <a th:href="@{/user/show(page=0)}" class="btn btn-outline-secondary btn-custom ms-2">HỦY BỎ</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+</body>
+</html>

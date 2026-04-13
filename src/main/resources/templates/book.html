@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản Lý Kho Sách | Library System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        body { background-color: #f0f2f5; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .container { max-width: 1300px; }
+        .card { border-radius: 15px; border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .form-label { font-weight: 600; color: #444; margin-bottom: 4px; }
+        .form-control, .form-select { border-radius: 8px; border: 1px solid #dee2e6; padding: 10px 15px; }
+        .form-control:focus { box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.1); border-color: #0d6efd; }
+
+        /* Table Style */
+        .table-main { background: white; border-radius: 12px; overflow: hidden; }
+        .table thead { background-color: #212529; color: #fff; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.5px; }
+        .table tbody tr:hover { background-color: #f8f9fa; }
+        .table td { vertical-align: middle; padding: 15px 10px; border-bottom: 1px solid #eee; }
+
+        .badge-custom { padding: 6px 12px; border-radius: 6px; font-weight: 600; font-size: 0.75rem; }
+        .btn-action { border-radius: 6px; padding: 4px 12px; font-size: 0.85rem; transition: all 0.2s; }
+        .btn-action:hover { transform: translateY(-2px); }
+
+        .section-title { border-left: 5px solid #0d6efd; padding-left: 15px; color: #0d6efd; font-weight: 700; }
+        .search-section { border-left: 5px solid #198754; background: #fff; }
+    </style>
+</head>
+<body class="container py-4">
+
+<h2 class="text-center fw-bold mb-4 text-dark text-uppercase">Quản lý Thư viện - Kho Sách</h2>
+
+<div class="card p-4 mb-4">
+    <h6 class="section-title mb-4 text-uppercase">Nhập sách mới (Full 12 trường)</h6>
+    <form th:action="@{/book/add}" method="post" class="row g-3">
+        <div class="col-md-4">
+            <label class="form-label small">1. Tiêu đề sách</label>
+            <input type="text" name="title" class="form-control" th:value="${book?.title}" placeholder="Nhập tên sách..." required>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small">2. Mã ISBN</label>
+            <input type="text" name="isbn" class="form-control" th:value="${book?.isbn}" placeholder="ISBN-13..." required>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small">3. Ngôn ngữ</label>
+            <input type="text" name="language" class="form-control" th:value="${book?.language}" placeholder="Tiếng Việt/Anh...">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small">4. Phiên bản (Edition)</label>
+            <input type="text" name="edition" class="form-control" th:value="${book?.edition}" placeholder="Tái bản lần 1...">
+        </div>
+
+        <div class="col-md-2">
+            <label class="form-label small text-success">5. Tổng số bản</label>
+            <input type="number" name="totalCopies" class="form-control" th:value="${book?.totalCopies != null ? book.totalCopies : 10}">
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small text-success">6. Bản sẵn có</label>
+            <input type="number" name="availableCopies" class="form-control" th:value="${book?.availableCopies != null ? book.availableCopies : 10}">
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small text-primary">7. Điểm (Popularity)</label>
+            <input type="number" name="popularityScore" class="form-control" th:value="${book?.popularityScore != null ? book.popularityScore : 0}">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small text-danger">8. Mượn tối thiểu (Min Days)</label>
+            <input type="number" name="minLoanDays" class="form-control" th:value="${book?.minLoanDays != null ? book.minLoanDays : 3}">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small text-danger">9. Mượn tối đa (Max Days)</label>
+            <input type="number" name="maxLoanDays" class="form-control" th:value="${book?.maxLoanDays != null ? book.maxLoanDays : 15}">
+        </div>
+
+        <div class="col-md-4">
+            <label class="form-label small">10. Thể loại</label>
+            <select name="category.id" class="form-select shadow-sm">
+                <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}"></option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label small">11. Nhà xuất bản</label>
+            <select name="publisher.id" class="form-select shadow-sm">
+                <option th:each="p : ${publishers}" th:value="${p.id}" th:text="${p.name}"></option>
+            </select>
+        </div>
+        <div class="col-md-4 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary w-100 fw-bold py-2 shadow-sm text-uppercase">Xác nhận lưu kho sách</button>
+        </div>
+    </form>
+</div>
+
+<div class="card p-3 mb-4 search-section shadow-sm">
+    <form th:action="@{/book/search}" method="get" class="row g-2 align-items-end">
+        <div class="col-md-5">
+            <label class="fw-bold small mb-1 text-success">BỘ LỌC TÌM KIẾM SÁCH</label>
+            <input type="text" name="title" class="form-control" th:value="${titleSearch}" placeholder="Tên sách hoặc mã ISBN...">
+        </div>
+        <div class="col-md-2">
+            <input type="number" name="min" class="form-control" th:value="${minSearch}" placeholder="Min Days">
+        </div>
+        <div class="col-md-2">
+            <input type="number" name="max" class="form-control" th:value="${maxSearch}" placeholder="Max Days">
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button class="btn btn-success flex-grow-1 fw-bold text-uppercase" type="submit">Lọc</button>
+            <a th:href="@{/book/show}" class="btn btn-outline-secondary px-3">Reset</a>
+        </div>
+    </form>
+</div>
+
+<div class="card table-main shadow-sm">
+    <div class="card-header bg-dark text-white p-3">
+        <h6 class="mb-0 fw-bold text-uppercase small">Danh sách kho sách hệ thống</h6>
+    </div>
+    <table class="table table-hover mb-0">
+        <thead>
+        <tr>
+            <th class="text-center">ID</th>
+            <th class="text-start">Thông tin sách (Tiêu đề/ISBN)</th>
+            <th class="text-center">Phân loại & NXB</th>
+            <th class="text-center">Ngôn ngữ / Phiên bản</th>
+            <th class="text-center">SL (Tổng/Sẵn)</th>
+            <th class="text-center">Hạn mượn (Min-Max)</th>
+            <th class="text-center">Điểm</th>
+            <th class="text-center">Thao tác</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="b : ${list}">
+            <td class="text-center fw-bold" th:text="${b.id}"></td>
+            <td class="text-start">
+                <div class="fw-bold text-primary" th:text="${b.title}"></div>
+                <small class="text-muted">ISBN: <span th:text="${b.isbn}"></span></small>
+            </td>
+            <td class="text-center">
+                <span class="badge bg-info text-dark badge-custom" th:text="${b.category?.name}"></span><br>
+                <small class="text-muted" th:text="${b.publisher?.name}"></small>
+            </td>
+            <td class="text-center">
+                <span th:text="${b.language}"></span><br>
+                <span class="badge bg-light text-dark border badge-custom" th:text="${b.edition}"></span>
+            </td>
+            <td class="text-center">
+                <span class="fw-bold" th:text="${b.totalCopies}"></span> /
+                <span class="text-success fw-bold" th:text="${b.availableCopies}"></span>
+            </td>
+            <td class="text-center">
+                <span class="text-danger small fw-bold" th:text="${b.minLoanDays + ' - ' + b.maxLoanDays + ' ngày'}"></span>
+            </td>
+            <td class="text-center">
+                <span class="badge rounded-pill bg-warning text-dark" th:text="${b.popularityScore}"></span>
+            </td>
+            <td class="text-center">
+                <div class="d-flex gap-1 justify-content-center">
+                    <a th:href="@{/book/detail(id=${b.id})}" class="btn btn-outline-primary btn-sm btn-action">Sửa</a>
+                    <a th:href="@{/book/delete(id=${b.id})}" class="btn btn-outline-danger btn-sm btn-action"
+                       onclick="return confirm('Ẩn sách này sếp?')">Xóa</a>
+                </div>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
+<nav th:if="${totalPages > 0}" class="mt-4">
+    <ul class="pagination justify-content-center">
+        <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+            <a class="page-link text-dark shadow-sm" th:href="@{/book/show(page=${currentPage - 1})}">&laquo;</a>
+        </li>
+        <li class="page-item" th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+            th:classappend="${currentPage == i} ? 'active'">
+            <a class="page-link shadow-sm" th:classappend="${currentPage == i} ? 'bg-primary border-primary text-white' : 'text-dark'"
+               th:href="@{/book/show(page=${i})}" th:text="${i + 1}"></a>
+        </li>
+        <li class="page-item" th:classappend="${currentPage == totalPages - 1} ? 'disabled'">
+            <a class="page-link text-dark shadow-sm" th:href="@{/book/show(page=${currentPage + 1})}">&raquo;</a>
+        </li>
+    </ul>
+</nav>
+</body>
+</html>
