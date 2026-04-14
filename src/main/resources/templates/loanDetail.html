@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Loan Detail Management | Library System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        body { background-color: #ffffff; font-family: 'Segoe UI', Arial, sans-serif; color: #333; }
+        .container { max-width: 1100px; padding-top: 40px; }
+        .card-add { border: 1px solid #e0e0e0; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .form-label { font-weight: 600; width: 150px; text-align: left; }
+        .form-control, .form-select { border-radius: 5px; border: 1px solid #ced4da; }
+        .btn-link { background-color: #fff; border: 1px solid #333; border-radius: 5px; padding: 5px 30px; color: #000; text-decoration: none; font-weight: 600; }
+        .btn-link:hover { background-color: #f8f9fa; }
+        .search-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 12px; }
+        .btn-search { background-color: #212529; color: white; border: none; padding: 5px 20px; border-radius: 5px; }
+        .btn-reset { border: 1px solid #ced4da; background: white; padding: 5px 15px; border-radius: 5px; color: #666; font-size: 0.9rem; }
+        .table-title { font-size: 1.2rem; font-weight: 700; margin-top: 35px; margin-bottom: 20px; }
+        .table thead { border-top: 1px solid #dee2e6; background-color: #fcfcfc; }
+        .table th { font-weight: 600; font-size: 0.85rem; text-align: center; padding: 12px; }
+        .table td { vertical-align: middle; text-align: center; padding: 12px; border-bottom: 1px solid #eee; }
+        .btn-detail { border: 1px solid #0d6efd; color: #0d6efd; background: white; font-size: 0.75rem; padding: 2px 8px; border-radius: 3px; text-decoration: none; }
+        .btn-delete { border: 1px solid #dc3545; color: #dc3545; background: white; font-size: 0.75rem; padding: 2px 8px; border-radius: 3px; text-decoration: none; }
+        .btn-detail:hover { background: #0d6efd; color: white; }
+        .btn-delete:hover { background: #dc3545; color: white; }
+        .badge-qty { background-color: #f8f9fa; border: 1px solid #dee2e6; color: #333; padding: 4px 10px; border-radius: 5px; font-weight: 600; font-size: 0.8rem; }
+    </style>
+</head>
+<body class="container">
+
+<div class="card card-add p-4 mx-auto mb-5" style="max-width: 600px;">
+    <h4 class="text-center mb-4 fw-bold">Add Loan Detail</h4>
+    <form th:action="@{/loan-detail/add}" method="post">
+        <div class="d-flex align-items-center mb-3">
+            <label class="form-label">Loan ID</label>
+            <select name="loan.id" class="form-select">
+                <option th:each="l : ${loans}" th:value="${l.id}" th:text="'Phiếu mượn #' + ${l.id}"></option>
+            </select>
+        </div>
+        <div class="d-flex align-items-center mb-4">
+            <label class="form-label">Book Title</label>
+            <select name="book.id" class="form-select">
+                <option th:each="b : ${books}" th:value="${b.id}" th:text="${b.title}"></option>
+            </select>
+        </div>
+        <div class="d-flex align-items-center mb-4">
+            <label class="form-label">Quantity</label>
+            <input type="number" name="quantity" class="form-control" value="1" min="1">
+        </div>
+        <div class="text-center">
+            <button type="submit" class="btn btn-link shadow-sm text-uppercase">Add Detail</button>
+        </div>
+    </form>
+</div>
+
+<hr class="my-5 opacity-25">
+
+<div class="row gx-5">
+    <div class="col-md-5">
+        <div class="search-title text-uppercase">Search by Book Name</div>
+        <form th:action="@{/loan-detail/search-book}" method="get" class="input-group">
+            <input type="text" name="kw" class="form-control" placeholder="Enter book name..." th:value="${bookKw}">
+            <button class="btn btn-search text-uppercase" type="submit">Search</button>
+        </form>
+    </div>
+
+    <div class="col-md-7">
+        <div class="search-title text-uppercase">Search by Quantity</div>
+        <form th:action="@{/loan-detail/search-qty}" method="get" class="d-flex gap-2">
+            <input type="number" name="min" class="form-control" placeholder="Min" th:value="${minQty}">
+            <input type="number" name="max" class="form-control" placeholder="Max" th:value="${maxQty}">
+            <button class="btn btn-search text-uppercase" type="submit">Search</button>
+            <a th:href="@{/loan-detail/show}" class="btn btn-reset text-decoration-none d-flex align-items-center">RESET</a>
+        </form>
+    </div>
+</div>
+
+<div class="table-title text-uppercase">Loan - Detail List</div>
+<div class="table-responsive">
+    <table class="table">
+        <thead>
+        <tr>
+            <th style="width: 10%;">ID</th>
+            <th style="width: 20%;">Loan ID</th>
+            <th style="width: 30%; text-align: left;">Book Title</th>
+            <th style="width: 20%;">Quantity</th>
+            <th style="width: 20%;">Action</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="ld : ${list}">
+            <td th:text="${ld.id}"></td>
+            <td><span class="fw-bold" th:text="${ld.loan != null ? '#' + ld.loan.id : '#N/A'}"></span></td>
+            <td class="text-start fw-bold text-primary" th:text="${ld.book?.title}"></td>
+            <td><span class="badge-qty" th:text="${ld.quantity}"></span></td>
+            <td>
+                <div class="d-flex gap-1 justify-content-center">
+                    <a th:href="@{/loan-detail/detail(id=${ld.id})}" class="btn btn-detail">Detail</a>
+                    <a th:href="@{/loan-detail/delete(id=${ld.id})}" class="btn btn-delete"
+                       onclick="return confirm('Xóa dòng này?')">Delete</a>
+                </div>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
+<nav th:if="${totalPages > 1}" class="mt-4">
+    <ul class="pagination justify-content-center">
+        <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+            <a class="page-link border-0 text-dark" th:href="@{/loan-detail/show(page=0)}">
+                <i class="bi bi-chevron-double-left"></i>
+            </a>
+        </li>
+        <li class="page-item" th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+            th:classappend="${currentPage == i} ? 'active'">
+            <a class="page-link border-0 mx-1 rounded shadow-sm"
+               th:classappend="${currentPage == i} ? 'bg-dark text-white' : 'text-dark bg-light'"
+               th:href="@{/loan-detail/show(page=${i})}"
+               th:text="${i + 1}"></a>
+        </li>
+        <li class="page-item" th:classappend="${currentPage == totalPages - 1} ? 'disabled'">
+            <a class="page-link border-0 text-dark" th:href="@{/loan-detail/show(page=${totalPages - 1})}">
+                <i class="bi bi-chevron-double-right"></i>
+            </a>
+        </li>
+    </ul>
+</nav>
+
+<div class="text-center mt-2 text-muted small"
+     th:if="${totalPages > 0}"
+     th:text="'Trang ' + (${currentPage} + 1) + ' / ' + ${totalPages}"></div>
+
+</body>
+</html>
